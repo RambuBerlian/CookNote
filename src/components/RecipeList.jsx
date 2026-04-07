@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, FlatList, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { colors } from '../../assets/theme';
 
@@ -39,7 +39,7 @@ const dataResep = [
 ];
 
 // Komponen RecipeList menerima props search dari App.js
-export default function RecipeList({ search }) {
+export default function RecipeList({ search, category }) {
 
   // Fungsi filter untuk mencari resep berdasarkan input user
   const filteredData = dataResep.filter((item) =>
@@ -59,20 +59,22 @@ export default function RecipeList({ search }) {
       contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 10 }}
 
       // Fungsi untuk menampilkan setiap item resep
-      renderItem={({ item }) => (
-        <TouchableOpacity style={styles.card} activeOpacity={0.8}>
-          
-          {/* Menampilkan gambar resep */}
-          <Image source={item.image} style={styles.image} />
+       renderItem={({ item }) => (
+          <TouchableOpacity 
+            style={styles.card} 
+            activeOpacity={0.8}
+          >
+            {/* Menampilkan gambar resep */}
+            <Image source={item.image} style={styles.image} />
 
-          {/* Menampilkan informasi resep */}
-          <View style={styles.content}>
-            <Text style={styles.title}>{item.nama}</Text>
-            <Text style={styles.category}>{item.kategori}</Text>
-          </View>
-
-        </TouchableOpacity>
-      )}
+            {/* Menampilkan informasi resep */}
+            <View style={styles.content}>
+              <Text style={styles.title}>{item.nama}</Text>
+              <Text style={styles.category}>{item.kategori}</Text>
+            </View>
+            
+          </TouchableOpacity>
+        )}
     />
   );
 }

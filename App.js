@@ -3,12 +3,15 @@ import { View, Text, StyleSheet, ScrollView, StatusBar, TextInput } from 'react-
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from './assets/theme';
 import RecipeList from './src/components/RecipeList';
+import { TouchableOpacity } from 'react-native';
 
 // Komponen utama aplikasi CookNote
 export default function App() {
 
   // State untuk menyimpan input pencarian dari user
   const [search, setSearch] = useState('');
+  // State untuk menyimpan kategori yang dipilih
+  const [selectedCategory, setSelectedCategory] = useState('All');
 
   return (
     <SafeAreaView style={styles.container}>
@@ -34,36 +37,90 @@ export default function App() {
       {/* Kategori resep (horizontal scroll) */}
       <View style={styles.categoryWrapper}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          
-          {/* Kategori aktif */}
-          <View style={[styles.category, styles.active]}>
-            <Text style={[styles.categoryText, styles.activeText]}>
-              All
-            </Text>
-          </View>
+  
+          {/* All */}
+          <TouchableOpacity onPress={() => setSelectedCategory('All')}>
+            <View style={[
+              styles.category,
+              selectedCategory === 'All' && styles.active
+            ]}>
+              <Text style={[
+                styles.categoryText,
+                selectedCategory === 'All' && styles.activeText
+              ]}>
+                All
+              </Text>
+            </View>
+          </TouchableOpacity>
 
-          {/* Kategori lainnya */}
-          <View style={styles.category}>
-            <Text style={styles.categoryText}>Makanan</Text>
-          </View>
+          {/* Makanan */}
+          <TouchableOpacity onPress={() => setSelectedCategory('Makanan')}>
+            <View style={[
+              styles.category,
+              selectedCategory === 'Makanan' && styles.active
+            ]}>
+              <Text style={[
+                styles.categoryText,
+                selectedCategory === 'Makanan' && styles.activeText
+              ]}>
+                Makanan
+              </Text>
+            </View>
+          </TouchableOpacity>
 
-          <View style={styles.category}>
-            <Text style={styles.categoryText}>Minuman</Text>
-          </View>
+          {/* Minuman */}
+          <TouchableOpacity onPress={() => setSelectedCategory('Minuman')}>
+            <View style={[
+              styles.category,
+              selectedCategory === 'Minuman' && styles.active
+            ]}>
+              <Text style={[
+                styles.categoryText,
+                selectedCategory === 'Minuman' && styles.activeText
+              ]}>
+                Minuman
+              </Text>
+            </View>
+          </TouchableOpacity>
 
-          <View style={styles.category}>
-            <Text style={styles.categoryText}>Dessert</Text>
-          </View>
+          {/* Dessert */}
+          <TouchableOpacity onPress={() => setSelectedCategory('Dessert')}>
+            <View style={[
+              styles.category,
+              selectedCategory === 'Dessert' && styles.active
+            ]}>
+              <Text style={[
+                styles.categoryText,
+                selectedCategory === 'Dessert' && styles.activeText
+              ]}>
+                Dessert
+              </Text>
+            </View>
+          </TouchableOpacity>
 
-          <View style={styles.category}>
-            <Text style={styles.categoryText}>Snack</Text>
-          </View>
+          {/* Snack */}
+          <TouchableOpacity onPress={() => setSelectedCategory('Snack')}>
+            <View style={[
+              styles.category,
+              selectedCategory === 'Snack' && styles.active
+            ]}>
+              <Text style={[
+                styles.categoryText,
+                selectedCategory === 'Snack' && styles.activeText
+              ]}>
+                Snack
+              </Text>
+            </View>
+          </TouchableOpacity>
 
         </ScrollView>
       </View>
 
       {/* Menampilkan daftar resep dan mengirim data search sebagai props */}
-      <RecipeList search={search} />
+      <RecipeList 
+        search={search} 
+        category={selectedCategory} 
+      />
 
     </SafeAreaView>
   );
@@ -148,3 +205,39 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 });
+
+
+const ItemCategory = ({ item, onPress, isActive }) => {
+  return (
+    <TouchableOpacity onPress={onPress}>
+      <View style={[
+        styles.category,
+        isActive && styles.active
+      ]}>
+        <Text style={[
+          styles.categoryText,
+          isActive && styles.activeText
+        ]}>
+          {item.categoryName}
+        </Text>
+      </View>
+    </TouchableOpacity>
+  );
+};
+
+const FlatListCategory = ({ selectedCategory, setSelectedCategory }) => {
+  return (
+    <FlatList
+      data={CategoryList}
+      horizontal
+      keyExtractor={(item) => item.id.toString()}
+      renderItem={({ item }) => (
+        <ItemCategory
+          item={item}
+          isActive={item.categoryName === selectedCategory}
+          onPress={() => setSelectedCategory(item.categoryName)}
+        />
+      )}
+    />
+  );
+};
