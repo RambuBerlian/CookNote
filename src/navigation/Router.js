@@ -1,0 +1,74 @@
+import React, { useState } from "react";
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { createStackNavigator, TransitionPresets } from "@react-navigation/stack";
+import { Ionicons } from "@expo/vector-icons";
+
+import DetailRecipe from "../screens/DetailRecipe";
+import Home from "../screens/Home";
+import Favorite from "../screens/Favorite";
+import Profile from "../screens/Profile";
+
+const Tab = createBottomTabNavigator();
+const Stack = createStackNavigator();
+
+function MainTab({ favorites, setFavorites }) {
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarActiveTintColor: "tomato",
+        tabBarInactiveTintColor: "gray",
+        tabBarIcon: ({ color, size }) => {
+          let iconName;
+
+          if (route.name === "Home") iconName = "home";
+          else if (route.name === "Favorite") iconName = "heart";
+          else if (route.name === "Profile") iconName = "person";
+
+          return <Ionicons name={iconName} size={size} color={color} />;
+        },
+      })}
+    >
+      <Tab.Screen name="Home">
+        {(props) => (
+          <Home {...props} favorites={favorites} setFavorites={setFavorites} />
+        )}
+      </Tab.Screen>
+
+      <Tab.Screen name="Favorite">
+        {(props) => (
+          <Favorite {...props} favorites={favorites} />
+        )}
+      </Tab.Screen>
+
+      <Tab.Screen name="Profile" component={Profile} />
+    </Tab.Navigator>
+  );
+}
+
+export default function Router() {
+  const [favorites, setFavorites] = useState([]);
+
+  return (
+    <Stack.Navigator>
+      <Stack.Screen name="Main" options={{ headerShown: false }}>
+        {(props) => (
+          <MainTab
+            {...props}
+            favorites={favorites}
+            setFavorites={setFavorites}
+          />
+        )}
+      </Stack.Screen>
+
+      <Stack.Screen 
+        name="DetailRecipe" 
+        component={DetailRecipe}
+        options={{
+          headerShown: false,
+          ...TransitionPresets.SlideFromRightIOS,
+        }}
+      />
+    </Stack.Navigator>
+  );
+}

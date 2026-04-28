@@ -1,20 +1,12 @@
-import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, Image } from "react-native";
 import { colors } from '../../assets/theme';
-import { Ionicons } from '@expo/vector-icons';
 
-export default function Profile({ setScreen }) {
+export default function Profile() {
   return (
     <View style={styles.container}>
 
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity 
-          style={styles.backButton}
-          onPress={() => setScreen("home")}
-        >
-          <Ionicons name="arrow-back" size={24} color="black" />
-        </TouchableOpacity>
-
         <Text style={styles.title}>Profile</Text>
       </View>
 
@@ -28,7 +20,7 @@ export default function Profile({ setScreen }) {
       <Text style={styles.name}>Berlian Rambu</Text>
       <Text style={styles.email}>berlian@email.com</Text>
 
-      {/* Menu sederhana */}
+      {/* Menu */}
       <View style={styles.menu}>
         <Text style={styles.menuItem}>Edit Profile</Text>
         <Text style={styles.menuItem}>Settings</Text>

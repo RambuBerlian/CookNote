@@ -1,16 +1,22 @@
-import { View, Text, Image, StyleSheet } from "react-native";
+import { View, Text, Image, StyleSheet, TouchableOpacity } from "react-native";
 import { colors } from "../../assets/theme";
+import { useNavigation } from "@react-navigation/native";
 
 export default function ItemFavorite({ item }) {
+  const navigation = useNavigation();
+
   return (
-    <View style={styles.card}>
+    <TouchableOpacity 
+      style={styles.card}
+      onPress={() => navigation.navigate("DetailRecipe", { item })}
+    >
       <Image source={item.image} style={styles.image} />
 
       <View style={styles.content}>
         <Text style={styles.title}>{item.nama}</Text>
         <Text style={styles.category}>{item.kategori}</Text>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 }
 
@@ -20,7 +26,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     marginBottom: 18,
     marginHorizontal: 16,
-    overflow: "hidden", // 🔥 penting biar gambar ikut rounded
+    overflow: "hidden",
     elevation: 3,
   },
 

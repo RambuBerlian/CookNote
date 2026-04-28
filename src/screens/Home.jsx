@@ -25,17 +25,6 @@ export default function Home({ setScreen, favorites, setFavorites }) {
         <Text style={styles.title}>CookNote</Text>
       </View>
 
-      {/* NAVIGASI*/}
-      <View style={{ 
-        flexDirection: "row", 
-        justifyContent: "space-around", 
-        marginVertical: 10 
-      }}>
-        <Text onPress={() => setScreen("home")}>Home</Text>
-        <Text onPress={() => setScreen("favorite")}>Favorite</Text>
-        <Text onPress={() => setScreen("profile")}>Profile</Text>
-      </View>
-
       {/* Input pencarian resep */}
       <View style={styles.searchContainer}>
         <TextInput

@@ -1,8 +1,11 @@
 import { View, Text, Image, StyleSheet, TouchableOpacity } from "react-native";
 import { colors } from "../../assets/theme";
 import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from "@react-navigation/native";
 
 export default function ItemRecipe({ item, favorites, setFavorites }) {
+
+  const navigation = useNavigation();
 
   const isFavorite = favorites.some(fav => fav.id === item.id);
 
@@ -15,7 +18,10 @@ export default function ItemRecipe({ item, favorites, setFavorites }) {
   };
 
   return (
-    <View style={styles.card}>
+    <TouchableOpacity 
+      style={styles.card}
+      onPress={() => navigation.navigate("DetailRecipe", { item })}
+    >
       <Image source={item.image} style={styles.image} />
 
       <View style={styles.content}>
@@ -32,7 +38,7 @@ export default function ItemRecipe({ item, favorites, setFavorites }) {
         </TouchableOpacity>
 
       </View>
-    </View>
+    </TouchableOpacity>
   );
 }
 
