@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import { Animated } from 'react-native';
+import React, { useState, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, StatusBar, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../assets/theme';
@@ -8,6 +9,15 @@ import { FlatList } from 'react-native';
 
 // Komponen utama aplikasi CookNote
 export default function Home({ setScreen, favorites, setFavorites }) {
+
+  const scrollY = useRef(new Animated.Value(0)).current;
+
+  const diffClampY = Animated.diffClamp(scrollY, 0, 80);
+
+  const headerY = diffClampY.interpolate({
+    inputRange: [0, 80],
+    outputRange: [0, -80],
+  });
 
   // State untuk menyimpan input pencarian dari user
   const [search, setSearch] = useState('');
@@ -21,9 +31,18 @@ export default function Home({ setScreen, favorites, setFavorites }) {
       <StatusBar barStyle="dark-content" />
 
       {/* Header aplikasi */}
-      <View style={styles.header}>
+      <Animated.View style={[styles.header, { transform: [{ translateY: headerY }] }]}>
         <Text style={styles.title}>CookNote</Text>
-      </View>
+      </Animated.View>
+
+      <Animated.ScrollView
+        showsVerticalScrollIndicator={true}
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+          { useNativeDriver: true }
+        )}
+        contentContainerStyle={{ paddingTop: 80 }}
+      >
 
       {/* Input pencarian resep */}
       <View style={styles.searchContainer}>
@@ -125,6 +144,8 @@ export default function Home({ setScreen, favorites, setFavorites }) {
         setFavorites={setFavorites}
       />
 
+    </Animated.ScrollView>
+
     </SafeAreaView>
   );
 }
@@ -142,9 +163,18 @@ const styles = StyleSheet.create({
   // Header aplikasi (judul CookNote)
   // Memberikan jarak agar tidak terlalu mepet ke pinggir
   header: {
+    height: 80,
+    paddingTop: 20,
     paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 5,
+
+    justifyContent: "center",
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 1000,
+    elevation: 5,
+    backgroundColor: colors.background,
   },
 
   // Style untuk teks judul

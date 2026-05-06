@@ -2,15 +2,44 @@ import { View, Text, Image, StyleSheet, TouchableOpacity } from "react-native";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from "../../assets/theme";
+import { Animated } from "react-native";
+import React, { useRef, useEffect } from "react";
 
 export default function DetailRecipe() {
+
   const route = useRoute();
   const navigation = useNavigation();
-
   const { item } = route.params;
 
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const translateY = useRef(new Animated.Value(50)).current;
+
+   useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 500,
+        useNativeDriver: true,
+      }),
+      Animated.timing(translateY, {
+        toValue: 0,
+        duration: 500,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
+
   return (
-    <View style={styles.container}>
+    <Animated.ScrollView
+      style={[
+        styles.container,
+        {
+          opacity: fadeAnim,
+          transform: [{ translateY: translateY }]
+        }
+      ]}
+      showsVerticalScrollIndicator={false}
+    >
       
       {/* HEADER */}
       <View style={styles.header}>
@@ -38,7 +67,7 @@ export default function DetailRecipe() {
         <Text style={styles.desc}>{item.langkah}</Text>
       </View>
 
-    </View>
+    </Animated.ScrollView>
   );
 }
 
