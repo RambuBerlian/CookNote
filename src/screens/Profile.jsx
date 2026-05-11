@@ -1,7 +1,12 @@
 import { View, Text, StyleSheet, Image } from "react-native";
 import { colors } from '../../assets/theme';
+import { TouchableOpacity } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useNavigation } from "@react-navigation/native";
 
 export default function Profile() {
+  const navigation = useNavigation();
+
   return (
     <View style={styles.container}>
 
@@ -26,6 +31,17 @@ export default function Profile() {
         <Text style={styles.menuItem}>Settings</Text>
         <Text style={styles.menuItem}>Logout</Text>
       </View>
+
+      <TouchableOpacity
+        style={styles.floatingButton}
+        onPress={() => navigation.navigate("AddRecipe")}
+      >
+        <Ionicons
+          name="add"
+          size={24}
+          color="white"
+        />
+      </TouchableOpacity>
 
     </View>
   );
@@ -100,6 +116,19 @@ const styles = StyleSheet.create({
     paddingLeft: 16,
     height: "100%",
     justifyContent: "center",
+  },
+
+  floatingButton: {
+    backgroundColor: colors.primary,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    justifyContent: "center",
+    alignItems: "center",
+    position: "absolute",
+    bottom: 30,
+    right: 20,
+    elevation: 5,
   },
 
 });

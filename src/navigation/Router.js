@@ -2,11 +2,15 @@ import React, { useState } from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createStackNavigator, TransitionPresets } from "@react-navigation/stack";
 import { Ionicons } from "@expo/vector-icons";
-
 import DetailRecipe from "../screens/DetailRecipe";
 import Home from "../screens/Home";
 import Favorite from "../screens/Favorite";
 import Profile from "../screens/Profile";
+import Search from "../screens/Search";
+import AddRecipeForm from "../screens/AddRecipeForm";
+import SplashScreen from "../screens/SplashScreen";
+import Login from "../screens/Login";
+import Register from "../screens/Register";
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
@@ -50,7 +54,7 @@ export default function Router() {
   const [favorites, setFavorites] = useState([]);
 
   return (
-    <Stack.Navigator>
+    <Stack.Navigator initialRouteName="SplashScreen">
       <Stack.Screen name="Main" options={{ headerShown: false }}>
         {(props) => (
           <MainTab
@@ -69,6 +73,44 @@ export default function Router() {
           ...TransitionPresets.SlideFromRightIOS,
         }}
       />
+
+      <Stack.Screen
+        name="SplashScreen"
+        component={SplashScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="Login"
+        component={Login}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="Register"
+        component={Register}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="SearchPage"
+        options={{ headerShown: false }}
+      >
+        {(props) => (
+          <Search
+            {...props}
+            favorites={favorites}
+            setFavorites={setFavorites}
+          />
+        )}
+      </Stack.Screen>
+
+      <Stack.Screen
+        name="AddRecipe"
+        component={AddRecipeForm}
+        options={{ headerShown: false }}
+      />
+
     </Stack.Navigator>
   );
 }

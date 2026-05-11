@@ -6,9 +6,13 @@ import { colors } from '../../assets/theme';
 import RecipeList from '../components/RecipeList';
 import { TouchableOpacity } from 'react-native';
 import { FlatList } from 'react-native';
+import { Ionicons } from "@expo/vector-icons";
+import { useNavigation } from "@react-navigation/native";
 
 // Komponen utama aplikasi CookNote
 export default function Home({ setScreen, favorites, setFavorites }) {
+
+  const navigation = useNavigation();
 
   const scrollY = useRef(new Animated.Value(0)).current;
 
@@ -33,7 +37,18 @@ export default function Home({ setScreen, favorites, setFavorites }) {
       {/* Header aplikasi */}
       <Animated.View style={[styles.header, { transform: [{ translateY: headerY }] }]}>
         <Text style={styles.title}>CookNote</Text>
+
+         <TouchableOpacity
+            onPress={() => navigation.navigate("SearchPage")}
+          >
+            <Ionicons
+              name="search"
+              size={24}
+              color="black"
+            />
+          </TouchableOpacity>
       </Animated.View>
+
 
       <Animated.ScrollView
         showsVerticalScrollIndicator={true}
@@ -166,8 +181,9 @@ const styles = StyleSheet.create({
     height: 80,
     paddingTop: 20,
     paddingHorizontal: 20,
-
-    justifyContent: "center",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     position: 'absolute',
     top: 0,
     left: 0,
