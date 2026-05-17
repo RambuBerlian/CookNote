@@ -7,10 +7,13 @@ import {
   TouchableOpacity,
   ScrollView,
   Alert,
+  ActivityIndicator,
 } from "react-native";
+
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { colors } from "../../assets/theme";
+import axios from "axios";
 
 export default function AddRecipeForm() {
 
@@ -21,8 +24,9 @@ export default function AddRecipeForm() {
   const [description, setDescription] = useState("");
   const [ingredients, setIngredients] = useState("");
   const [steps, setSteps] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSave = () => {
+  const handleSave = async () => {
 
     if (
       recipeName === "" ||
@@ -33,18 +37,40 @@ export default function AddRecipeForm() {
       return;
     }
 
-    Alert.alert(
-      "Berhasil",
-      "Resep berhasil ditambahkan"
-    );
+    setLoading(true);
 
-    navigation.goBack();
+    try {
+
+      await axios.post(
+        "https://6a09ddd1e7e3f433d483854a.mockapi.io/recipes",
+        {
+          nama: recipeName,
+          kategori: category,
+          image: "https://picsum.photos/400/300",
+          deskripsi: description,
+          bahan: ingredients,
+          langkah: steps,
+        }
+      );
+
+      Alert.alert(
+        "Berhasil",
+        "Resep berhasil ditambahkan"
+      );
+
+      navigation.goBack();
+
+    } catch (error) {
+      console.log(error);
+      Alert.alert("Error", "Gagal menambahkan resep");
+    }
+
+    setLoading(false);
   };
 
   return (
     <View style={styles.container}>
 
-      {/* HEADER */}
       <View style={styles.header}>
 
         <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -112,6 +138,12 @@ export default function AddRecipeForm() {
 
       </ScrollView>
 
+      {loading && (
+        <View style={styles.loadingOverlay}>
+          <ActivityIndicator size="large" color="tomato" />
+        </View>
+      )}
+
     </View>
   );
 }
@@ -163,6 +195,17 @@ const styles = StyleSheet.create({
   buttonText: {
     color: "white",
     fontWeight: "bold",
+  },
+
+  loadingOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0,0,0,0.3)",
+    justifyContent: "center",
+    alignItems: "center",
   },
 
 });

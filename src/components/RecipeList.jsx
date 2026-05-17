@@ -1,13 +1,16 @@
-import React from 'react';
-import { View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, ActivityIndicator } from 'react-native';
 import ItemRecipe from './ItemRecipe';
+import axios from 'axios';
 
-// DATA RESEP
+// DATA LOKAL
 import nasi from "../../assets/images/nasgor.jpg";
 import esteh from "../../assets/images/esteh.jpg";
 import brownies from "../../assets/images/brownies.jpg";
 import kentang from "../../assets/images/kentanggoreng.jpeg";
 
+
+// Data Resep Lama
 export const dataResep = [
   {
     id: '1',
@@ -131,21 +134,56 @@ export const dataResep = [
   },
 ];
 
-export default function RecipeList({ search, category, favorites, setFavorites }) {
+export default function RecipeList({
+  search,
+  category,
+  favorites,
+  setFavorites
+}) {
 
-  // FILTER DATA
-  const filteredData = dataResep.filter((item) => {
+  const [apiRecipes, setApiRecipes] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const getRecipes = async () => {
+
+    try {
+
+      const response = await axios.get(
+        "https://6a09ddd1e7e3f433d483854a.mockapi.io/recipes"
+      );
+
+      setApiRecipes(response.data);
+
+    } catch (error) {
+      console.log(error);
+    }
+
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    getRecipes();
+  }, []);
+
+  // GABUNGKAN DATA LOKAL + API
+  const allRecipes = [...dataResep, ...apiRecipes];
+
+  const filteredData = allRecipes.filter((item) => {
     return (
       item.nama.toLowerCase().includes(search.toLowerCase()) &&
       (category === "All" || item.kategori === category)
     );
   });
 
+  if (loading) {
+    return <ActivityIndicator size="large" color="tomato" />;
+  }
+
   return (
     <View style={{ paddingBottom: 120 }}>
-      {filteredData.map((item) => (
-        <ItemRecipe 
-          key={item.id}
+      {filteredData.map((item, index) => (
+        <ItemRecipe
+          key={index}
           item={item}
           favorites={favorites}
           setFavorites={setFavorites}

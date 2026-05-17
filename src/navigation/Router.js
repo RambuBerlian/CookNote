@@ -11,6 +11,7 @@ import AddRecipeForm from "../screens/AddRecipeForm";
 import SplashScreen from "../screens/SplashScreen";
 import Login from "../screens/Login";
 import Register from "../screens/Register";
+import EditRecipe from "../screens/EditRecipe";
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
@@ -108,6 +109,12 @@ export default function Router() {
       <Stack.Screen
         name="AddRecipe"
         component={AddRecipeForm}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="EditRecipe"
+        component={EditRecipe}
         options={{ headerShown: false }}
       />
 

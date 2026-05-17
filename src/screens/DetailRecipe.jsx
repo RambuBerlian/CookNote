@@ -4,6 +4,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { colors } from "../../assets/theme";
 import { Animated } from "react-native";
 import React, { useRef, useEffect } from "react";
+import axios from "axios";
+import { Alert } from "react-native";
 
 export default function DetailRecipe() {
 
@@ -28,6 +30,39 @@ export default function DetailRecipe() {
       }),
     ]).start();
   }, []);
+
+  const handleDelete = async () => {
+
+  Alert.alert(
+    "Hapus Resep",
+    "Apakah yakin ingin menghapus resep?",
+    [
+      {
+        text: "Batal",
+        style: "cancel",
+      },
+      {
+        text: "Hapus",
+        onPress: async () => {
+
+          try {
+
+            await axios.delete(
+              `https://6a09ddd1e7e3f433d483854a.mockapi.io/recipes/${item.id}`
+            );
+
+            Alert.alert("Berhasil", "Resep berhasil dihapus");
+
+            navigation.goBack();
+
+          } catch (error) {
+            console.log(error);
+          }
+        },
+      },
+    ]
+  );
+};
 
   return (
     <Animated.ScrollView
@@ -65,6 +100,20 @@ export default function DetailRecipe() {
 
         <Text style={styles.sectionTitle}>Langkah:</Text>
         <Text style={styles.desc}>{item.langkah}</Text>
+
+        <TouchableOpacity
+          style={styles.deleteButton}
+          onPress={handleDelete}
+        >
+          <Text style={styles.deleteText}>Hapus Resep</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.editButton}
+          onPress={() => navigation.navigate("EditRecipe", { item })}
+        >
+          <Text style={styles.editText}>Edit Resep</Text>
+        </TouchableOpacity>
       </View>
 
     </Animated.ScrollView>
@@ -120,5 +169,31 @@ const styles = StyleSheet.create({
   fontSize: 16,
   fontWeight: "bold",
   marginTop: 10,
+},
+
+deleteButton: {
+  backgroundColor: "red",
+  padding: 14,
+  borderRadius: 12,
+  marginTop: 20,
+  alignItems: "center",
+},
+
+deleteText: {
+  color: "white",
+  fontWeight: "bold",
+},
+
+editButton: {
+  backgroundColor: "tomato",
+  padding: 14,
+  borderRadius: 12,
+  marginTop: 10,
+  alignItems: "center",
+},
+
+editText: {
+  color: "white",
+  fontWeight: "bold",
 },
 });
