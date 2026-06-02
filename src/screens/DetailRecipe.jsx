@@ -6,6 +6,7 @@ import { Animated } from "react-native";
 import React, { useRef, useEffect } from "react";
 import axios from "axios";
 import { Alert } from "react-native";
+import { supabase } from "../libs/supabase";
 
 export default function DetailRecipe() {
 
@@ -47,11 +48,18 @@ export default function DetailRecipe() {
 
           try {
 
-            await axios.delete(
-              `https://6a09ddd1e7e3f433d483854a.mockapi.io/recipes/${item.id}`
-            );
+            const { error } =
+              await supabase
+                .from("recipes")
+                .delete()
+                .eq("id", item.id);
 
-            Alert.alert("Berhasil", "Resep berhasil dihapus");
+            if (error) throw error;
+
+            Alert.alert(
+              "Berhasil",
+              "Resep berhasil dihapus"
+            );
 
             navigation.goBack();
 
@@ -86,7 +94,15 @@ export default function DetailRecipe() {
       </View>
 
       {/* IMAGE */}
-      <Image source={item.image} style={styles.image} />
+      <Image
+        source={
+          typeof item.image === "string"
+            ? { uri: item.image }
+            : item.image
+        }
+        style={styles.image}
+        resizeMode="cover"
+      />
 
       {/* CONTENT */}
       <View style={styles.content}>

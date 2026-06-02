@@ -7,9 +7,9 @@ import {
   TouchableOpacity,
   Alert,
 } from "react-native";
-
 import axios from "axios";
 import { useNavigation, useRoute } from "@react-navigation/native";
+import { supabase } from "../libs/supabase";
 
 export default function EditRecipe() {
 
@@ -26,19 +26,25 @@ export default function EditRecipe() {
 
     try {
 
-      await axios.put(
-        `https://6a09ddd1e7e3f433d483854a.mockapi.io/recipes/${item.id}`,
-        {
-          nama: recipeName,
-          kategori: category,
-          deskripsi: description,
-          bahan: item.bahan,
-          langkah: item.langkah,
-          image: item.image,
-        }
-      );
+      const { error } =
+        await supabase
+          .from("recipes")
+          .update({
+            nama: recipeName,
+            kategori: category,
+            deskripsi: description,
+            bahan: item.bahan,
+            langkah: item.langkah,
+            image: item.image,
+          })
+          .eq("id", item.id);
 
-      Alert.alert("Berhasil", "Resep berhasil diupdate");
+      if (error) throw error;
+
+      Alert.alert(
+        "Berhasil",
+        "Resep berhasil diupdate"
+      );
 
       navigation.goBack();
 

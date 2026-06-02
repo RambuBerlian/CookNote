@@ -9,11 +9,15 @@ import {
   Alert,
   ActivityIndicator,
 } from "react-native";
-
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { colors } from "../../assets/theme";
 import axios from "axios";
+import * as ImagePicker from "expo-image-picker";
+import * as FileSystem from "expo-file-system/legacy";
+import { Image } from "react-native";
+import { supabase } from "../libs/supabase";
+import { decode } from "base64-arraybuffer";
 
 export default function AddRecipeForm() {
 
@@ -25,48 +29,125 @@ export default function AddRecipeForm() {
   const [ingredients, setIngredients] = useState("");
   const [steps, setSteps] = useState("");
   const [loading, setLoading] = useState(false);
+  const [image, setImage] = useState(null);
 
-  const handleSave = async () => {
+  const pickImage = async () => {
 
-    if (
-      recipeName === "" ||
-      category === "" ||
-      description === ""
-    ) {
-      Alert.alert("Error", "Semua data wajib diisi");
+  const permission =
+    await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permission.granted) {
+
+      Alert.alert(
+        "Izin Ditolak",
+        "Aplikasi membutuhkan akses gallery"
+      );
+
       return;
     }
 
-    setLoading(true);
+    const result =
+      await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        quality: 1,
+      });
 
-    try {
+    if (!result.canceled) {
+      setImage(result.assets[0].uri);
+    }
+  };
 
-      await axios.post(
-        "https://6a09ddd1e7e3f433d483854a.mockapi.io/recipes",
+  const handleSave = async () => {
+
+  if (
+    recipeName === "" ||
+    category === "" ||
+    description === "" ||
+    image === null
+  ) {
+    Alert.alert(
+      "Error",
+      "Semua data wajib diisi"
+    );
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+
+    // Nama file unik
+    const fileName =
+      `recipe-${Date.now()}.jpg`;
+
+    // Convert image ke base64
+    const base64 =
+      await FileSystem.readAsStringAsync(
+        image,
         {
-          nama: recipeName,
-          kategori: category,
-          image: "https://picsum.photos/400/300",
-          deskripsi: description,
-          bahan: ingredients,
-          langkah: steps,
+          encoding: "base64",
         }
       );
 
-      Alert.alert(
-        "Berhasil",
-        "Resep berhasil ditambahkan"
-      );
+    // Upload ke Supabase Storage
+    const { error: uploadError } =
+      await supabase.storage
+        .from("CookNote")
+        .upload(
+          fileName,
+          decode(base64),
+          {
+            contentType: "image/jpeg",
+          }
+        );
 
-      navigation.goBack();
+    if (uploadError) throw uploadError;
 
-    } catch (error) {
-      console.log(error);
-      Alert.alert("Error", "Gagal menambahkan resep");
-    }
+    // Ambil public URL
+    const {
+      data: { publicUrl },
+    } = supabase.storage
+      .from("CookNote")
+      .getPublicUrl(fileName);
 
-    setLoading(false);
-  };
+    // Simpan ke database
+    const { error } =
+      await supabase
+        .from("recipes")
+        .insert([
+          {
+            nama: recipeName,
+            kategori: category,
+            image: publicUrl,
+            deskripsi: description,
+            bahan: ingredients,
+            langkah: steps,
+            created_at: new Date(),
+          },
+        ]);
+
+    if (error) throw error;
+
+    Alert.alert(
+      "Berhasil",
+      "Resep berhasil ditambahkan"
+    );
+
+    navigation.goBack();
+
+  } catch (error) {
+
+    console.log(error);
+
+    Alert.alert(
+      "Error",
+      error.message
+    );
+  }
+
+  setLoading(false);
+};
 
   return (
     <View style={styles.container}>
@@ -87,7 +168,14 @@ export default function AddRecipeForm() {
 
       </View>
 
-      <ScrollView style={{ padding: 16 }}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{
+          padding: 16,
+          paddingBottom: 40,
+        }}
+        showsVerticalScrollIndicator={false}
+      >
 
         <TextInput
           placeholder="Nama Resep"
@@ -128,6 +216,23 @@ export default function AddRecipeForm() {
         />
 
         <TouchableOpacity
+          style={styles.imageButton}
+          onPress={pickImage}
+        >
+          <Text style={styles.buttonText}>
+            Pilih Foto
+          </Text>
+        </TouchableOpacity>
+
+        {/* PREVIEW FOTO */}
+        {image && (
+          <Image
+            source={{ uri: image }}
+            style={styles.preview}
+          />
+        )}
+
+        <TouchableOpacity
           style={styles.button}
           onPress={handleSave}
         >
@@ -140,7 +245,10 @@ export default function AddRecipeForm() {
 
       {loading && (
         <View style={styles.loadingOverlay}>
-          <ActivityIndicator size="large" color="tomato" />
+          <ActivityIndicator
+            size="large"
+            color="tomato"
+          />
         </View>
       )}
 
@@ -190,6 +298,7 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 12,
     alignItems: "center",
+    marginBottom: 20,
   },
 
   buttonText: {
@@ -206,6 +315,21 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.3)",
     justifyContent: "center",
     alignItems: "center",
+  },
+
+  imageButton: {
+    backgroundColor: "#444",
+    padding: 14,
+    borderRadius: 12,
+    alignItems: "center",
+    marginBottom: 14,
+  },
+
+  preview: {
+    width: "100%",
+    height: 220,
+    borderRadius: 12,
+    marginBottom: 20,
   },
 
 });

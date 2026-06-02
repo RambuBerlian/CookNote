@@ -22,7 +22,15 @@ export default function ItemRecipe({ item, favorites, setFavorites }) {
       style={styles.card}
       onPress={() => navigation.navigate("DetailRecipe", { item })}
     >
-      <Image source={item.image} style={styles.image} />
+      <Image
+        source={
+          typeof item.image === "string"
+            ? { uri: item.image }
+            : item.image
+        }
+        style={styles.image}
+        resizeMode="cover"
+      />
 
       <View style={styles.content}>
         <Text style={styles.title}>{item.nama}</Text>

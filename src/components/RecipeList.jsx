@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import ItemRecipe from './ItemRecipe';
-import axios from 'axios';
+import { supabase } from "../libs/supabase";
 
 // DATA LOKAL
 import nasi from "../../assets/images/nasgor.jpg";
@@ -148,14 +148,20 @@ export default function RecipeList({
 
     try {
 
-      const response = await axios.get(
-        "https://6a09ddd1e7e3f433d483854a.mockapi.io/recipes"
-      );
+      const { data, error } =
+        await supabase
+          .from("recipes")
+          .select("*")
+          .order("created_at", { ascending: false });
 
-      setApiRecipes(response.data);
+      if (error) throw error;
+
+      setApiRecipes(data);
 
     } catch (error) {
+
       console.log(error);
+
     }
 
     setLoading(false);

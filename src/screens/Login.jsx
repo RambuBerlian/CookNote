@@ -7,6 +7,8 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
+import { Alert } from "react-native";
+import { supabase } from "../libs/supabase";
 
 export default function Login() {
 
@@ -14,6 +16,38 @@ export default function Login() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  const handleLogin = async () => {
+
+    if (
+      email === "" ||
+      password === ""
+    ) {
+      Alert.alert("Error", "Email dan password wajib diisi");
+      return;
+    }
+
+    try {
+
+      const { error } =
+        await supabase.auth.signInWithPassword({
+          email: email,
+          password: password,
+        });
+
+      if (error) throw error;
+
+      navigation.replace("Main");
+
+    } catch (error) {
+      console.log(error);
+
+      Alert.alert(
+        "Error",
+        "Email atau password salah"
+      );
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -37,7 +71,7 @@ export default function Login() {
 
       <TouchableOpacity
         style={styles.button}
-        onPress={() => navigation.navigate("Main")}
+        onPress={handleLogin}
       >
         <Text style={styles.buttonText}>
           LOGIN

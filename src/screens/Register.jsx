@@ -7,6 +7,8 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
+import { Alert } from "react-native";
+import { supabase } from "../libs/supabase";
 
 export default function Register() {
 
@@ -15,6 +17,64 @@ export default function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  const handleRegister = async () => {
+
+    if (
+      name === "" ||
+      email === "" ||
+      password === ""
+    ) {
+      Alert.alert("Error", "Semua data wajib diisi");
+      return;
+    }
+
+    try {
+
+      const { data, error } =
+        await supabase.auth.signUp({
+          email: email,
+          password: password,
+        });
+
+      if (error) throw error;
+
+      const userId =
+        data?.user?.id ||
+        data?.session?.user?.id;
+
+      // INSERT KE TABLE USERS
+      const { error: insertError } =
+        await supabase
+          .from("users")
+          .insert([
+            {
+              id: userId,
+              name: name,
+              email: email,
+              created_at: new Date(),
+            },
+          ]);
+
+      if (insertError) throw insertError;
+
+      Alert.alert(
+        "Berhasil",
+        "Register berhasil"
+      );
+
+      navigation.navigate("Login");
+
+    } catch (error) {
+
+      console.log(error);
+
+      Alert.alert(
+        "Error",
+        error.message
+      );
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -45,6 +105,7 @@ export default function Register() {
 
       <TouchableOpacity
         style={styles.button}
+        onPress={handleRegister}
       >
         <Text style={styles.buttonText}>
           REGISTER
